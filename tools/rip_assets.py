@@ -85,6 +85,7 @@ def write_file(path, data):
 
 
 def dump_rom(rom_data, output_path, is_pal):
+    sample_path:Path = Path("src/SPC/shared_samples")
     def dump_range(lorom_addr_start, lorom_addr_end, filename):
         offset_start = addr_to_lorom_offset(lorom_addr_start)
         offset_end = addr_to_lorom_offset(lorom_addr_end) # inclusive end
@@ -102,6 +103,18 @@ def dump_rom(rom_data, output_path, is_pal):
         write_file(output_path / filename, data_to_dump)
         
         return hex2snes(offset_end)
+    def dump_sample(lorom_addr, length, filename):
+            hex2snes = lambda address: address << 1 & 0xFF0000 | address & 0xFFFF | 0x808000
+            
+            offset_start = addr_to_lorom_offset(lorom_addr)
+            offset_end = offset_start + length
+            if offset_end > len(rom_data):
+                raise ValueError("File offset out of bounds")
+    
+            data_to_dump = rom_data[offset_start:offset_end]
+            write_file(sample_path / filename, data_to_dump)
+            
+            return hex2snes(offset_end)
 
 
 #    dump(0x80_8000, 0x8000, "bank_80.bin") # System routines
@@ -1396,58 +1409,276 @@ def dump_rom(rom_data, output_path, is_pal):
     # Banks CF..DF: Music
     p = 0xCF_8000
     if not is_pal:
-        p = dump(p, 0xE20D, "SPCEngine.bin")
+        dump_sample(0xCFD029,0x5C4,"Charge_shot.brr")
+        dump_sample(0xCFD5ED,0x5C4,"Grind.brr")
+        dump_sample(0xCFDBB1,0x318,"Charging.brr")
+        dump_sample(0xCFDEC9,0x156,"Samusland_cursor.brr")
+        dump_sample(0xCFE01F,0x4FE,"Shot.brr")
+        dump_sample(0xCFE51D,0x3DE,"Spark_charge.brr")
+        dump_sample(0xCFE8FB,0x1EF,"Xray_save_elevator.brr")
+        dump_sample(0xCFEAEA,0x30F,"Spinjump.brr")
+        dump_sample(0xCFEDF9,0x5FA,"Explosion_A.brr")
+        dump_sample(0xCFF3F3,0x120,"Buzz.brr")
+        dump_sample(0xCFF513,0xD65,"String_ensemble_A.brr")
+        dump_sample(0xD08278,0x5A,"Tone_A.brr")
+        dump_sample(0xD082D2,0xB4,"Wood_block.brr")
+        dump_sample(0xD08386,0x18C,"Water_droplet.brr")
+        dump_sample(0xD08512,0x3D5,"Water_flow_A.brr")
+        dump_sample(0xD088E7,0x2B5,"Glass.brr")
+        dump_sample(0xD08B9C,0x3F,"Tone_B.brr")
+        dump_sample(0xD08BDB,0x306,"Samus_damaged.brr")
+        dump_sample(0xD08EE1,0x2A3,"Space_pirate_yell.brr")
+        dump_sample(0xD09184,0x2B5,"Energy_alert.brr")
+        dump_sample(0xD09439,0x306,"Grunt_A.brr")
+        dump_sample(0xD0973F,0x180C,"Synth_bass_A.brr")
+        dump_sample(0xD0AF4B,0x17A,"Synth_pad_A.brr")
+        dump_sample(0xD0B0C5,0x1116,"Crash_cymbal.brr")
+        dump_sample(0xD0C1DB,0xE6A,"Synth_pad_B.brr")
+        dump_sample(0xD0D045,0x11C1,"Metroid_chirp_A.brr")
+        #p = dump(p, 0xE20D, "SPCEngine.bin")
     else:
         p = dump(p, 0xE1CF, "SPCEngine_PAL.bin")
 
     if not is_pal:
-        p = dump(p, 0x541D, "Music_TitleSequence.bin")
+        sample_path=Path("src/SPC/songs/TitleSequence")
+        dump_sample(0xD0E255,0x180C,"Synth_bass_A.brr")
+        dump_sample(0xD0FA61,0x17A,"Synth_pad_A.brr")
+        dump_sample(0xD0FBDB,0x1116,"Crash_cymbal.brr")
+        dump_sample(0xD18CF1,0xE6A,"Synth_pad_B.brr")
+        dump_sample(0xD19B5B,0x11C1,"Metroid_chirp_A.brr")
+        #p = dump(p, 0x541D, "Music_TitleSequence.bin")
     else:
         p = dump(p, 0x541F, "Music_TitleSequence_PAL.bin")
-
-    p = dump(p, 0x52A0, "Music_EmptyCrateria.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/EmptyCrateria")
+        dump_sample(0xD1B642,0x1128,"String_Ensemble_B.brr")
+        dump_sample(0xD1C76A,0x14C7,"Choir_A.brr")
+        dump_sample(0xD1DC31,0xA8C,"Rain.brr")
+        dump_sample(0xD1E6BD,0x1A5E,"Thunder.brr")
+    else:
+        p = dump(p, 0x52A0, "Music_EmptyCrateria.bin")
 
     if not is_pal:
-        p = dump(p, 0x50EC, "Music_LowerCrateria.bin")
+        sample_path=Path("src/SPC/songs/LowerCrateria")
+        dump_sample(0xD28912,0x948,"Timpani_A.brr")
+        dump_sample(0xD2925A,0x5A,"Tone_C.brr")
+        dump_sample(0xD292B4,0x1179,"Synth_String_A.brr")
+        dump_sample(0xD2A42D,0x14C7,"Choir_A.brr")
+        dump_sample(0xD2B8F4,0x137A,"Choir_B.brr")
+        dump_sample(0xD2CC6E,0x6FF,"Water_flow_B.brr")
+        dump_sample(0xD2D36D,0x1B,"Tone_D.brr")
+        #p = dump(p, 0x50EC, "Music_LowerCrateria.bin")
     else:
         p = dump(p, 0x50EC, "Music_LowerCrateria_PAL.bin")
-        
-    p = dump(p, 0x3986, "Music_UpperCrateria.bin")
-
-    p = dump(p, 0x54D6, "Music_GreenBrinstar.bin")
-    p = dump(p, 0x505A, "Music_RedBrinstar.bin")
-
-    p = dump(p, 0x3BB4, "Music_UpperNorfair.bin")
-    p = dump(p, 0x5424, "Music_LowerNorfair.bin")
-
-    p = dump(p, 0x5073, "Music_Maridia.bin")
-
-    p = dump(p, 0x56E6, "Music_Tourian.bin")
-    p = dump(p, 0x4FD6, "Music_MotherBrain.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/UpperCrateria")
+        dump_sample(0xD2D9FE,0xE10,"Brass_A.brr")
+        dump_sample(0xD2E80E,0x1179,"Synth_string_A.brr")
+        dump_sample(0xD2F987,0x948,"Timpani_A.brr")
+        dump_sample(0xD382CF,0x1B,"Tone_D.brr")
+    else:
+        p = dump(p, 0x3986, "Music_UpperCrateria.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/GreenBrinstar")
+        dump_sample(0xD39384,0x240,"Bongo_A.brr")
+        dump_sample(0xD395C4,0x53D,"Marimba.brr")
+        dump_sample(0xD39B01,0x7BC,"Snare.brr")
+        dump_sample(0xD3A2BD,0x9AB,"Short_strings.brr")
+        dump_sample(0xD3AC68,0x4FE,"Timpani_B.brr")
+        dump_sample(0xD3B166,0xBA3,"Etecoons.brr")
+        dump_sample(0xD3BD09,0x10E,"Synth_guitar.brr")
+        dump_sample(0xD3BE17,0xA2,"Hihat_A.brr")
+        dump_sample(0xD3BEB9,0x137A,"Choir_C.brr")
+        dump_sample(0xD3D233,0xBB5,"Choir_D.brr")
+    else:
+        p = dump(p, 0x54D6, "Music_GreenBrinstar.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/RedBrinstar")
+        dump_sample(0xD3E85A,0x948,"Timpani_A.brr")
+        dump_sample(0xD3F1A2,0xD65,"String_ensemble_A.brr")
+        dump_sample(0xD3FF07,0xA8C,"Pan_flute.brr")
+        dump_sample(0xD48993,0xA2,"Hihat_A.brr")
+        dump_sample(0xD48A35,0x14C7,"Choir_A.brr")
+        dump_sample(0xD49EFC,0x936,"Piano_A.brr")
+        dump_sample(0xD4A832,0xADD,"Clang.brr")
+    else:
+        p = dump(p, 0x505A, "Music_RedBrinstar.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/UpperNorfair")
+        dump_sample(0xD4B8B4,0x14C7,"Choir_A.brr")
+        dump_sample(0xD4CD7B,0xD65,"String_ensemble_A.brr")
+        dump_sample(0xD4DAE0,0x948,"Timpani_A.brr")
+        dump_sample(0xD4E428,0x306,"Chuming.brr")
+        dump_sample(0xD4E72E,0x9AB,"Roar.brr")
+        dump_sample(0xD4F0D9,0x1B,"Tone_D.brr")
+    else:
+        p = dump(p, 0x3BB4, "Music_UpperNorfair.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/LowerNorfair")
+        dump_sample(0xD4F468,0x68A,"Bass_drum.brr")
+        dump_sample(0xD4FAF2,0x2A3,"Metal_drum.brr")
+        dump_sample(0xD4FD95,0x1383,"Brass_B.brr")
+        dump_sample(0xD59118,0x14C7,"Choir_A.brr")
+        dump_sample(0xD5A5DF,0xA29,"Strings_A.brr")
+        dump_sample(0xD5B008,0x306,"Chuming.brr")
+        dump_sample(0xD5B30E,0x9AB,"Roar.brr")
+        dump_sample(0xD5BCB9,0x1B,"Tone_D.brr")
+    else:
+        p = dump(p, 0x5424, "Music_LowerNorfair.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/Maridia")
+        dump_sample(0xD5C88C,0xE34,"Synth_pad_C.brr")
+        dump_sample(0xD5D6C0,0x5C4,"Bongo_B.brr")
+        dump_sample(0xD5DC84,0x2C7,"Xylophone.brr")
+        dump_sample(0xD5DF4B,0xF6F,"Unused_Trumpet.brr")
+        dump_sample(0xD5EEBA,0x306,"Synth_bass_B.brr")
+        dump_sample(0xD5F1C0,0xA8C,"Pan_flute.brr")
+        dump_sample(0xD5FC4C,0xF93,"Metroid_chirp_B.brr")
+        dump_sample(0xD68BDF,0x1B,"Tone_D.brr")
+    else:
+        p = dump(p, 0x5073, "Music_Maridia.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/Tourian")
+        dump_sample(0xD698FF,0x33C,"Chum_A.brr")
+        dump_sample(0xD69C3B,0xF8A,"Chum_B.brr")
+        dump_sample(0xD6ABC5,0xD92,"Scary.brr")
+        dump_sample(0xD6B957,0xB40,"Metroid_chirp_C.brr")
+        dump_sample(0xD6C497,0x3C3,"MB_Damage_A.brr")
+        dump_sample(0xD6C85A,0xF93,"Metroid_chirp_B.brr")
+        dump_sample(0xD6D7ED,0xBA3,"Breaking_glass.brr")
+        dump_sample(0xD6E390,0x1B,"Tone_D.brr")
+    else:
+        p = dump(p, 0x56E6, "Music_Tourian.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/MotherBrain")
+        dump_sample(0xD6EFE5,0x936,"Evil_brass.brr")
+        dump_sample(0xD6F91B,0x125A,"Brass_section.brr")
+        dump_sample(0xD78B75,0x948,"Timpani_A.brr")
+        dump_sample(0xD794BD,0xF93,"Metroid_chirp_B.brr")
+        dump_sample(0xD7A450,0x8E5,"MB_damage_B.brr")
+        dump_sample(0xD7AD35,0xD92,"MB_damage_C.brr")
+    else:
+        p = dump(p, 0x4FD6, "Music_MotherBrain.bin")
 
     if not is_pal:
-        p = dump(p, 0x5A3F, "Music_BossFight1.bin")
+        sample_path=Path("src/SPC/songs/BossFight1")
+        dump_sample(0xD7BFBB,0x519,"Hihat_B.brr")
+        dump_sample(0xD7C4D4,0x306,"Synth_bass_B.brr")
+        dump_sample(0xD7C7DA,0x7E9,"Synth_pad_D.brr")
+        dump_sample(0xD7CFC3,0x1011,"Brass_C.brr")
+        dump_sample(0xD7DFD4,0x5A,"Synth_brass.brr")
+        dump_sample(0xD7E02E,0x1059,"Alarm.brr")
+        dump_sample(0xD7F087,0xB40,"Metroid_chirp_C.brr")
+        dump_sample(0xD7FBC7,0xE6A,"Boss_damage_A.brr")
+        #p = dump(p, 0x5A3F, "Music_BossFight1.bin")
     else:
         p = dump(p, 0x5A47, "Music_BossFight1_PAL.bin")
-
-    p = dump(p, 0x50D9, "Music_BossFight2.bin")
-    p = dump(p, 0x4BF0, "Music_MiniBossFight.bin")
-
-    p = dump(p, 0x3F62, "Music_Ceres.bin")
-    p = dump(p, 0x4073, "Music_WreckedShip.bin")
-
-    p = dump(p, 0x1FEB, "Music_ZebesExplosion.bin")
-    p = dump(p, 0x4DD4, "Music_Intro.bin")
-
-    p = dump(p, 0x3B40, "Music_Death.bin")
-    p = dump(p, 0x501D, "Music_Credits.bin")
-
-    p = dump(p, 0x4B5B, "Music_TheLastMetroidIsInCaptivity.bin")
-    p = dump(p, 0x363D, "Music_TheGalaxyIsAtPeace.bin")
-
-    p = dump(p, 0x50BD, "Music_BabyMetroid_BossFight2.bin")
-
-    dump(p, 0x4FFF, "Music_SamusTheme_UpperCrateria.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/BossFight2")
+        dump_sample(0xD899FA,0x936,"Evil_brass.brr")
+        dump_sample(0xD8A330,0xBFD,"Stab.brr")
+        dump_sample(0xD8AF2D,0x1128,"String_ensemble_B.brr")
+        dump_sample(0xD8C055,0x306,"Synth_bass_B.brr")
+        dump_sample(0xD8C35B,0x1B99,"Boss_damage_B.brr")
+        dump_sample(0xD8DEF4,0x5D6,"Trill.brr")
+    else:
+        p = dump(p, 0x50D9, "Music_BossFight2.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/MiniBossFight")
+        dump_sample(0xD8EAD3,0x11E5,"Piano_B.brr")
+        dump_sample(0xD8FCB8,0x71A,"Bongo_C.brr")
+        dump_sample(0xD983D2,0xC7B,"Synth_string_B.brr")
+        dump_sample(0xD9904D,0xFF6,"Weird_FX.brr")
+        dump_sample(0xD9A043,0x11E5,"Deep_vocals.brr")
+        dump_sample(0xD9B228,0x1B,"Tone_D.brr")
+    else:
+        p = dump(p, 0x4BF0, "Music_MiniBossFight.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/Ceres")
+        dump_sample(0xD9B6C3,0x1344,"Ambience.brr")
+        dump_sample(0xD9CA07,0x2505,"Space_ship.brr")
+        dump_sample(0xD9EF0C,0x1B,"Tone_D.brr")
+    else:
+        p = dump(p, 0x3F62, "Music_Ceres.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/WreckedShip")
+        dump_sample(0xD9F625,0xE6A,"Synth_pad_B.brr")
+        dump_sample(0xDA848F,0x3C3,"Sweep_A.brr")
+        dump_sample(0xDA8852,0x948,"Timpani_A.brr")
+        dump_sample(0xDA919A,0x7BC,"Sweep_B.brr")
+        dump_sample(0xDA9956,0x95A,"Sweep_C.brr")
+        dump_sample(0xDAA2B0,0x1B,"Tone_D.brr")
+    else:
+        p = dump(p, 0x4073, "Music_WreckedShip.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/ZebesExplosion")
+        dump_sample(0xDAB698,0xBA3,"Sweep_D.brr")
+        dump_sample(0xDAC23B,0xF8A,"Explosion_B.brr")
+        dump_sample(0xDAD1C5,0x1B,"Tone_D.brr")
+    else:
+        p = dump(p, 0x1FEB, "Music_ZebesExplosion.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/Intro")
+        dump_sample(0xDAD683,0xAB0,"Strings_B.brr")
+        dump_sample(0xDAE133,0x1011,"Brass_C.brr")
+        dump_sample(0xDAF144,0x948,"Timpani_A.brr")
+        dump_sample(0xDAFA8C,0x306,"Unused_Unknown.brr")
+        dump_sample(0xDAFD92,0x519,"Hihat_B.brr")
+        dump_sample(0xDB82AB,0x762,"Synth_pad_E.brr")
+        dump_sample(0xDB8A0D,0x11C1,"Metroid_chirp_A.brr")
+    else:
+        p = dump(p, 0x4DD4, "Music_Intro.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/Death")
+        dump_sample(0xDBA457,0x9B4,"Grunt_B.brr")
+        dump_sample(0xDBAE0B,0x8DC,"Whistle.brr")
+        dump_sample(0xDBB6E7,0x1371,"Clanking.brr")
+        dump_sample(0xDBCA58,0x137A,"Plucking.brr")
+    else:
+        p = dump(p, 0x3B40, "Music_Death.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/Credits")
+        dump_sample(0xDBDF87,0xAB0,"Strings_B.brr")
+        dump_sample(0xDBEA37,0xA8C,"Pan_Flute.brr")
+        dump_sample(0xDBF4C3,0x1011,"Brass_C.brr")
+        dump_sample(0xDC84D4,0x2C7,"Xylophone.brr")
+        dump_sample(0xDC879B,0x7BC,"Timpani_C.brr")
+        dump_sample(0xDC8F57,0x762,"Synth_Pad_E.brr")
+        dump_sample(0xDC96B9,0x306,"Synth_bass_B.brr")
+        dump_sample(0xDC99BF,0x306,"Hihat_C.brr")
+    else:
+        p = dump(p, 0x501D, "Music_Credits.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/TheLastMetroidIsInCaptivity")
+        dump_sample(0xDCAF84,0x25D4,"The_last_metroid.brr")
+        dump_sample(0xDCD558,0x24FC,"Is_in_captivity.brr")
+    else:
+        p = dump(p, 0x4B5B, "Music_TheLastMetroidIsInCaptivity.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/TheGalaxyIsAtPeace")
+        dump_sample(0xDCFADF,0x193E,"The_galaxy.brr")
+        dump_sample(0xDD941D,0x1C7A,"Is_at_peace.brr")
+    else:
+        p = dump(p, 0x363D, "Music_TheGalaxyIsAtPeace.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/BabyMetroid_BossFight2")
+        dump_sample(0xDDB14C,0x936,"Evil_brass.brr")
+        dump_sample(0xDDBA82,0xBFD,"Stab.brr")
+        dump_sample(0xDDC67F,0x1128,"String_ensemble_B.brr")
+        dump_sample(0xDDD7A7,0x306,"Synth_bass_B.brr")
+        dump_sample(0xDDDAAD,0x11C1,"Metroid_chirp_A.brr")
+        dump_sample(0xDDEC6E,0xF93,"Metroid_chirp_B.brr")
+    else:
+        p = dump(p, 0x50BD, "Music_BabyMetroid_BossFight2.bin")
+    if not is_pal:
+        sample_path=Path("src/SPC/songs/SamusTheme_UpperCrateria")
+        dump_sample(0xDE8209,0xE10,"Brass_A.brr")
+        dump_sample(0xDE9019,0x1179,"Synth_string_A.brr")
+        dump_sample(0xDEA192,0x948,"Timpani_A.brr")
+        dump_sample(0xDEAADA,0x8E5,"MB_damage_B.brr")
+        dump_sample(0xDEB3BF,0xD92,"MB_damage_C.brr")
+    else:
+        dump(p, 0x4FFF, "Music_SamusTheme_UpperCrateria.bin")
 
     dump(0xDF_8000, 0x54DF, "UNUSED_Music_DF8000.bin")
 
