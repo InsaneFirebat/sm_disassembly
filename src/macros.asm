@@ -340,14 +340,14 @@ macro doorList(arg)
 endmacro
 
 macro stateChecks(...)
-if <0> > 0
-    <1>
+if <...[0]> > 0
+    <...[1]>
 endif
-if <0> > 1
-    <2>
+if <...[0]> > 1
+    <...[2]>
 endif
-if <0> > 2
-    <3>
+if <...[0]> > 2
+    <...[3]>
 endif
     dw Use_StatePointer_inX
 endmacro

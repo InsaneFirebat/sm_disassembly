@@ -1,7 +1,7 @@
 # sm_disassembly
  A relocatable disassembly of Super Metroid (SNES) based on P.JBoy's bank logs.
 
- Assembles with asar v1.81: https://github.com/RPGHacker/asar/releases/tag/v1.81
+ Assembles with asar v1.91: https://github.com/RPGHacker/asar/releases/tag/v1.91
 
 
 ## Getting Started
