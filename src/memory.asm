@@ -1586,7 +1586,7 @@ PostCreditsSuperMetroidIcon_Tilemap: skip $800 ; $7E8000..87FF
 org $7E7000
 EnemyTileData: ; $7E7000..97FF
 CRETiles: ; $7E7000..9FFF
-EnemySpawnData:
+;EnemySpawnData:
 
 struct EnemySpawnData $7E7000
 skip 6 ; $7E7000..05
@@ -3865,7 +3865,7 @@ skip $7DE84C
   .backupXPosition: skip 2 ; $7E7800
 endstruct
 
-check bankcross on
+check bankcross full
 
 
 ; SRAM $700000..2000
